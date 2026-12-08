@@ -153,7 +153,11 @@ def _is_nullable(schema: dict[str, Any]) -> bool:
 def _to_tool_result(value: Any) -> ToolResult:
     if isinstance(value, str):
         return value
-    if isinstance(value, list) and value and all(_is_block(item) or isinstance(item, str) for item in value):
+    if (
+        isinstance(value, list)
+        and any(_is_block(item) for item in value)
+        and all(_is_block(item) or isinstance(item, str) for item in value)
+    ):
         return [
             item if _is_block(item) else {"type": "input_text", "text": item}
             for item in value
