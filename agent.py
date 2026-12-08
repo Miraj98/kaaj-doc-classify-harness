@@ -83,6 +83,14 @@ class Agent:
                 ]
                 total_tool_calls += len(tool_calls)
 
+                if tool_calls:
+                    # Surface any commentary the model wrote alongside its tool calls.
+                    for item in output_items:
+                        if item["type"] == "message":
+                            for part in item.get("content", []):
+                                if part.get("text", "").strip():
+                                    print(f"[AGENT] {part['text'].strip()}")
+
                 if not tool_calls:
                     return json.loads(response.output_text)
 
