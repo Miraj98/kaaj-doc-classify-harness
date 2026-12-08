@@ -44,7 +44,7 @@ Read these files in this order:
 | File | What to look for |
 | --- | --- |
 | [`file.py`](file.py) | **Start here.** `File` gives you access to PDF bytes, cached OCR, page text, line snippets, and page images. Most tools you write will use this API. |
-| [`tools.py`](tools.py) | `Tool` pairs a function definition the model can see with an async Python handler. |
+| [`tools.py`](tools.py) | How an agent tool is defined. Read this and `ping.py` together. |
 | [`agent.py`](agent.py) | `Agent` accepts instructions and tools, runs the model/tool loop, and returns the final JSON response. |
 | [`ping.py`](ping.py) | A complete, small example of defining a tool and passing it to an agent. |
 | [`classify.py`](classify.py) | The minimal entry point you can adapt during the exercise. |
@@ -129,25 +129,16 @@ selects the last lines instead.
 
 ## `tools.py`: exposing a Python function to the agent
 
-A `Tool` has two parts:
+`tools.py` is how you give the agent something it can call. `ping.py` is a small
+working example; read both.
 
-- `definition`: the function's name, description, and JSON Schema for its
-  arguments. This tells the model what the tool does and how to call it.
-- `handler`: an async function that receives the parsed arguments as a Python
-  dictionary and returns a string or a list of content blocks (`input_text`
-  and/or `input_image`). Serialize structured results with `json.dumps()`.
+## Thinking out loud
 
-For example, a handler can wrap the `File` instance created by your script:
-
-```python
-async def read_page(arguments: dict) -> str:
-    return await document.get_page_text(arguments["page_number"])
-```
-
-Pair this handler with a definition describing its `page_number` argument,
-then pass the resulting `Tool` to `Agent`. See `ping.py` for the complete
-definition/handler wiring, including a strict argument schema.
-`Tool.run()` logs the call and a short result preview.
+The tooling is deliberately small so the interesting part is your reasoning.
+During the call, expect to talk through things like: what the agent needs to
+see, which tools give it that cheaply, what could go wrong, and how you would
+tell whether it worked. There are no wrong answers to "why did you make this
+tool?" other than not having one.
 
 ## `agent.py`: the provided loop
 
